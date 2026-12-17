@@ -3,7 +3,9 @@ import { sql } from 'kysely';
 import { ResponseMessage } from '../../common/decorators/response-message.decorator.js';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import { DatabaseService } from '../../database/database.service.js';
+import { Public } from '../../common/auth/public.decorator.js';
 
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly database: DatabaseService) {}

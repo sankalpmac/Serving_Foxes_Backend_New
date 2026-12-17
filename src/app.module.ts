@@ -6,6 +6,7 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor.
 import { validateEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { HealthModule } from './modules/health/health.module.js';
       validate: validateEnv,
     }),
     DatabaseModule,
+    AuthModule,
     HealthModule,
   ],
   providers: [

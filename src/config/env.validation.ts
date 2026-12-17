@@ -1,4 +1,5 @@
 import { plainToInstance, Type } from 'class-transformer';
+
 import {
   IsEnum,
   IsInt,
@@ -7,6 +8,7 @@ import {
   Matches,
   Max,
   Min,
+  MinLength,
   validateSync,
 } from 'class-validator';
 
@@ -35,6 +37,15 @@ export class EnvVars {
   @IsOptional()
   @IsString()
   CORS_ORIGIN?: string;
+
+  @IsString()
+  @MinLength(32, { message: 'JWT_SECRET must be at least 32 characters' })
+  JWT_SECRET!: string;
+
+  @Matches(/^\d+[smhd]$/, {
+    message: 'JWT_EXPIRES_IN must look like 30m, 8h or 7d',
+  })
+  JWT_EXPIRES_IN: string = '8h';
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvVars {
