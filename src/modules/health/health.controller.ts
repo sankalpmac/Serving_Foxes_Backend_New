@@ -1,19 +1,16 @@
-import {
-  Controller,
-  Get,
-  NotFoundException,
-  Param,
-  ParseUUIDPipe,
-} from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import { sql } from 'kysely';
-import { DatabaseService } from '../database/database.service.js';
+import { ResponseMessage } from '../../common/decorators/response-message.decorator.js';
+import { AppException } from '../../common/exceptions/app.exception.js';
+import { DatabaseService } from '../../database/database.service.js';
 
 @Controller('health')
 export class HealthController {
   constructor(private readonly database: DatabaseService) {}
 
-  /** GET /health: is the API up and can it reach the database? */
+  /** GET /api/v1/health: is the API up and can it reach the database? */
   @Get()
+  @ResponseMessage('API and database are healthy')
   async check() {
     const row = await this.database.asAnon(async (tx) => {
       const result = await sql<{ version: string; role: string; now: Date }>`
@@ -23,7 +20,6 @@ export class HealthController {
       return result.rows[0];
     });
     return {
-      status: 'ok',
       database: {
         connected: true,
         version: row.version,
@@ -33,13 +29,12 @@ export class HealthController {
     };
   }
 
-  /**
-   * GET /health/as-user/:userId (development only).
-   * Proves "who is logged in" reaches the database: returns auth.uid() and how many leads that user may see.
-   */
+  /** GET /api/v1/health/as-user/:userId (development only): proves "who is logged in" reaches the database. */
   @Get('as-user/:userId')
+  @ResponseMessage('User context checked')
   async asUser(@Param('userId', new ParseUUIDPipe()) userId: string) {
-    if (process.env.NODE_ENV === 'production') throw new NotFoundException();
+    if (process.env.NODE_ENV === 'production')
+      throw AppException.notFound('Route');
     return this.database.asUser(userId, async (tx) => {
       const who = await sql<{
         uid: string | null;
