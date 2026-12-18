@@ -5,6 +5,7 @@ import healthRoutes from "../modules/health/health.routes.js";
 import memberRoutes from "../modules/member/member.routes.js";
 import leadRoutes from "../modules/lead/lead.routes.js";
 import emailListRoutes from "../modules/emailList/emailList.routes.js";
+import leadImportRoutes from "../modules/leadImport/leadImport.routes.js";
 
 const router = Router();
 
@@ -17,5 +18,6 @@ router.use("/members", memberRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/leads", leadRoutes);
 router.use("/email-lists", emailListRoutes);
+router.use("/lead-import", leadImportRoutes);
 
 export default router;

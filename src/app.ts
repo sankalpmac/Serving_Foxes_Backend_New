@@ -11,7 +11,7 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "10mb" })); // big enough for a large CSV import
 
 // Every API starts with /api/v1
 app.use("/api/v1", routes);

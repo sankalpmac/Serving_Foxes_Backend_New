@@ -8,6 +8,7 @@ export const STATUS_CODE = {
   NOT_FOUND: 404,
   CONFLICT: 409,
   SERVER_ERROR: 500,
+  BAD_GATEWAY: 502, // another service we call (like the Lead Parser) failed
 };
 
 // Messages used in more than one place.
