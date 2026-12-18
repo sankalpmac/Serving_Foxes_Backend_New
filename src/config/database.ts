@@ -6,7 +6,7 @@ export const pool = new pg.Pool({
   max: 10,
 });
 
-// Runs your queries as a signed-in user, so the database security rules (RLS) apply.
+// Runs queries as a signed-in user, so the database security rules (RLS) apply.
 // Example:
 //   const result = await queryAsUser(userId, (client) =>
 //     client.query("select * from leads where id = $1", [id]),
@@ -22,14 +22,14 @@ export const queryAsUser = <T>(
   );
 };
 
-// Runs your queries as the system: ignores the security rules. Only for login and admin jobs.
+// Runs queries as the system: ignores the security rules. Only for login and admin jobs.
 export const queryAsService = <T>(
   run: (client: pg.PoolClient) => Promise<T>,
 ): Promise<T> => {
   return runInTransaction("service_role", { role: "service_role" }, run);
 };
 
-// Runs your queries as nobody signed in.
+// Runs queries as nobody signed in.
 export const queryAsAnon = <T>(
   run: (client: pg.PoolClient) => Promise<T>,
 ): Promise<T> => {

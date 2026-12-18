@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { PoolClient } from "pg";
 import { queryAsService } from "../config/database.js";
 import { ROLE_PRIORITY, Role } from "./constants.js";
 
@@ -76,4 +77,20 @@ export const readToken = (token: string): string | null => {
   } catch {
     return null;
   }
+};
+
+// Basic facts about a member, used before an admin changes them.
+// Pass the client from queryAsUser so it runs with the admin's permissions.
+export const getMemberInfo = async (
+  client: PoolClient,
+  memberId: string,
+): Promise<{ status: string; isAdmin: boolean } | null> => {
+  const result = await client.query(
+    `select p.status,
+            exists (select 1 from public.user_roles r where r.user_id = p.id and r.role = 'admin') as "isAdmin"
+     from public.profiles p
+     where p.id = $1`,
+    [memberId],
+  );
+  return result.rows[0] ?? null;
 };
