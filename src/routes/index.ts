@@ -3,6 +3,7 @@ import authRoutes from "../modules/auth/auth.routes.js";
 import dashboardRoutes from "../modules/dashboard/dashboard.routes.js";
 import healthRoutes from "../modules/health/health.routes.js";
 import memberRoutes from "../modules/member/member.routes.js";
+import leadRoutes from "../modules/lead/lead.routes.js";
 
 const router = Router();
 
@@ -13,5 +14,6 @@ router.use("/health", healthRoutes);
 router.use("/auth", authRoutes);
 router.use("/members", memberRoutes);
 router.use("/dashboard", dashboardRoutes);
+router.use("/leads", leadRoutes);
 
 export default router;

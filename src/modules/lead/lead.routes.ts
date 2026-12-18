@@ -1,0 +1,52 @@
+import { Router } from "express";
+import { allowRoles, auth } from "../../middleware/auth.js";
+import { validate } from "../../middleware/validation.js";
+import { createLead } from "./controllers/createLead.js";
+import { deleteLead } from "./controllers/deleteLead.js";
+import { getAllLeads } from "./controllers/getAllLeads.js";
+import { getLeadById } from "./controllers/getLeadById.js";
+import { getLeadFilterOptions } from "./controllers/getLeadFilterOptions.js";
+import { getLeadTimeline } from "./controllers/getLeadTimeline.js";
+import { markLeadRepliesRead } from "./controllers/markLeadRepliesRead.js";
+import { updateLead } from "./controllers/updateLead.js";
+import {
+  leadFormSchema,
+  leadIdSchema,
+  listLeadsQuerySchema,
+  timelineQuerySchema,
+} from "./lead.validation.js";
+
+const router = Router();
+
+// All of these start with /api/v1/leads and need a login
+router.use(auth);
+
+router.get("/", validate(listLeadsQuerySchema, "query"), getAllLeads);
+router.get("/filter-options", getLeadFilterOptions);
+router.post("/", allowRoles("admin"), validate(leadFormSchema), createLead);
+router.get("/:id", validate(leadIdSchema, "params"), getLeadById);
+router.get(
+  "/:id/timeline",
+  validate(leadIdSchema, "params"),
+  validate(timelineQuerySchema, "query"),
+  getLeadTimeline,
+);
+router.patch(
+  "/:id",
+  validate(leadIdSchema, "params"),
+  validate(leadFormSchema),
+  updateLead,
+);
+router.delete(
+  "/:id",
+  allowRoles("admin", "senior_consultant"),
+  validate(leadIdSchema, "params"),
+  deleteLead,
+);
+router.post(
+  "/:id/mark-replies-read",
+  validate(leadIdSchema, "params"),
+  markLeadRepliesRead,
+);
+
+export default router;
