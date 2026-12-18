@@ -11,6 +11,8 @@ import { getLeadTimeline } from "./controllers/getLeadTimeline.js";
 import { markLeadRepliesRead } from "./controllers/markLeadRepliesRead.js";
 import { pickLeads } from "./controllers/pickLeads.js";
 import { updateLead } from "./controllers/updateLead.js";
+import { getLeadsByIds } from "./controllers/getLeadsByIds.js";
+
 import {
   assignLeadsSchema,
   leadFormSchema,
@@ -18,6 +20,7 @@ import {
   listLeadsQuerySchema,
   pickLeadsQuerySchema,
   timelineQuerySchema,
+  leadIdsSchema,
 } from "./lead.validation.js";
 
 const router = Router();
@@ -63,6 +66,12 @@ router.post(
   "/:id/mark-replies-read",
   validate(leadIdSchema, "params"),
   markLeadRepliesRead,
+);
+router.post(
+  "/by-ids",
+  allowRoles("admin", "senior_consultant"),
+  validate(leadIdsSchema),
+  getLeadsByIds,
 );
 
 export default router;

@@ -115,3 +115,18 @@ export const pickLeadsQuerySchema = listLeadsQuerySchema.keys({
     .required()
     .label("Owner"),
 });
+
+// POST /leads/by-ids  (Export selection)
+export const leadIdsSchema = Joi.object({
+  leadIds: Joi.array()
+    .items(uuid.label("Lead id"))
+    .min(1)
+    .max(5000)
+    .unique()
+    .required()
+    .messages({
+      "array.min": "Select some leads first.",
+      "array.max": "You can export at most 5000 leads at a time.",
+      "any.required": "Select some leads first.",
+    }),
+});
