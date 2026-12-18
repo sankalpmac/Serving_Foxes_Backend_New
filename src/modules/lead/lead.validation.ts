@@ -83,3 +83,35 @@ export const leadFormSchema = Joi.object({
 export const timelineQuerySchema = Joi.object({
   timeZone: Joi.string().max(64).default("UTC"),
 });
+
+// POST /leads/assign
+// memberId null = take the caller off these leads. override = admin moves leads that have a follow-up waiting.
+export const assignLeadsSchema = Joi.object({
+  leadIds: Joi.array()
+    .items(uuid.label("Lead id"))
+    .min(1)
+    .max(5000)
+    .unique()
+    .required()
+    .messages({
+      "array.min": "Select at least one lead.",
+      "array.max": "You can assign at most 5000 leads at a time.",
+      "any.required": "Select at least one lead.",
+    }),
+  memberId: uuid.allow(null).required().label("Caller").messages({
+    "any.required": "Choose a caller.",
+  }),
+  override: Joi.boolean().default(false),
+});
+
+// GET /leads/pick  (the same filters as the list, plus how many and whose leads)
+export const pickLeadsQuerySchema = listLeadsQuerySchema.keys({
+  count: Joi.number().integer().min(1).max(5000).default(10).messages({
+    "number.base": "Enter how many leads to pick.",
+    "number.min": "Pick at least 1 lead.",
+    "number.max": "You can pick at most 5000 leads at a time.",
+  }),
+  owner: Joi.alternatives(Joi.string().valid("__unassigned__"), uuid)
+    .required()
+    .label("Owner"),
+});

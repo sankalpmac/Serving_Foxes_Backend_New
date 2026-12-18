@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { queryAsUser } from "../../../config/database.js";
 import { STATUS_CODE } from "../../../common/constants.js";
 import { handleError } from "../../../common/error.js";
+import { toLeadSearchFilters } from "../../../common/helpers.js";
 import { sendResponse } from "../../../common/response.js";
 
 // GET /api/v1/leads?page=1&pageSize=100&search=...&assignee=...  (signed in)
@@ -14,22 +15,7 @@ export const getAllLeads = async (req: Request, res: Response) => {
     const page: number = query.page;
     const pageSize: number = query.pageSize;
 
-    // search_leads expects these names
-    const filters = {
-      search: query.search,
-      assignee: query.assignee,
-      call_status: query.callStatus,
-      lead_status: query.leadStatus,
-      source: query.source,
-      outcome: query.outcome,
-      list: query.list,
-      csv_source: query.csvFile,
-      contact: query.contact,
-      called: query.called,
-      added: query.added,
-      follow_up: query.followUp,
-      tz: query.timeZone,
-    };
+    const filters = toLeadSearchFilters(query);
 
     const result = await queryAsUser(req.user!.id, (client) =>
       client.query(

@@ -94,3 +94,23 @@ export const getMemberInfo = async (
   );
   return result.rows[0] ?? null;
 };
+
+// Turns the Prospects filters (from the URL) into the names the database function search_leads expects.
+// Used by the lead list and by "Pick N leads", so both see exactly the same leads.
+export const toLeadSearchFilters = (query: Record<string, any>) => {
+  return {
+    search: query.search,
+    assignee: query.assignee,
+    call_status: query.callStatus,
+    lead_status: query.leadStatus,
+    source: query.source,
+    outcome: query.outcome,
+    list: query.list,
+    csv_source: query.csvFile,
+    contact: query.contact,
+    called: query.called,
+    added: query.added,
+    follow_up: query.followUp,
+    tz: query.timeZone,
+  };
+};
